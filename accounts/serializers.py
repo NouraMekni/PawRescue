@@ -6,7 +6,6 @@ from django.db import transaction
 from rest_framework import serializers
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from animals.models import Species
 from shelters.models import Refuge
 
 from .models import BenevoleProfile, CitoyenProfile, User, VeterinaireProfile
@@ -172,9 +171,8 @@ class VeterinaireProfileSerializer(serializers.ModelSerializer):
 
 class RefugeProfileSerializer(serializers.ModelSerializer):
     verification_status = serializers.SerializerMethodField()
-    accepted_species = serializers.PrimaryKeyRelatedField(
-        many=True,
-        queryset=Species.objects.all(),
+    accepted_species = serializers.ListField(
+        child=serializers.CharField(max_length=100, allow_blank=False),
         required=False,
     )
 
@@ -202,6 +200,12 @@ class RefugeProfileSerializer(serializers.ModelSerializer):
 
     def get_verification_status(self, refuge):
         return "approved" if refuge.is_verified else "pending"
+
+    def validate_accepted_species(self, value):
+        names = [name.strip() for name in value]
+        if any(not name for name in names):
+            raise serializers.ValidationError("Les espèces acceptées ne peuvent pas être vides.")
+        return list(dict.fromkeys(names))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

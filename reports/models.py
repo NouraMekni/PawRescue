@@ -31,13 +31,7 @@ class Report(models.Model):
         choices=Status.choices,
         default=Status.PENDING,
     )
-    species = models.ForeignKey(
-        "animals.Species",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="reports",
-    )
+    species = models.CharField(max_length=100, blank=True)
     description = models.TextField(blank=True)
     estimated_presence = models.CharField(max_length=100, blank=True)
     severity = models.CharField(

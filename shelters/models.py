@@ -28,11 +28,7 @@ class Refuge(models.Model):
         null=True,
     )
     logo = models.ImageField(upload_to="refuges/logos/", blank=True, null=True)
-    accepted_species = models.ManyToManyField(
-        "animals.Species",
-        blank=True,
-        related_name="refuges",
-    )
+    accepted_species = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -1,18 +1,22 @@
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 
 from rest_framework import status
-from rest_framework.permissions import  IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.models import User
 from accounts.permissions import IsRefuge, IsVeterinaire
 
-from .models import Animal
+from .models import Animal, AnimalIntakeRequest
 
 from .serializers import (
     AnimalListSerializer,
     AnimalDetailSerializer,
     AnimalCreateSerializer,
+    AnimalIntakeRequestCreateSerializer,
+    AnimalIntakeRequestSerializer,
     AnimalUpdateSerializer,
     AnimalPhotoSerializer,
     MedicalRecordSerializer,
@@ -23,6 +27,8 @@ from .services import (
     animal_queryset,
     adoptable_animals_queryset,
     create_animal,
+    create_intake_request,
+    decide_intake_request,
     update_animal,
     delete_animal,
     set_animal_adoptable,
@@ -33,13 +39,38 @@ from .services import (
 )
 
 
+def visible_animals(user):
+    queryset = animal_queryset()
+    if user.role == User.Role.ADMIN:
+        return queryset
+    filters = Q(
+        is_adoptable=True,
+        status=Animal.Status.IN_SHELTER,
+    )
+    if user.role == User.Role.CITOYEN:
+        filters |= Q(created_by=user)
+    elif user.role == User.Role.REFUGE:
+        filters |= Q(refuge__user=user)
+    return queryset.filter(filters).distinct()
+
+
+def can_manage_animal(user, animal):
+    if user.role == User.Role.ADMIN:
+        return True
+    if user.role == User.Role.CITOYEN:
+        return animal.created_by_id == user.pk and animal.refuge_id is None
+    if user.role == User.Role.REFUGE:
+        return animal.refuge_id is not None and animal.refuge.user_id == user.pk
+    return False
+
+
 class AnimalListCreateView(APIView):
     """
     GET:
-        Return all animals.
+        Return adoptable animals plus the current user's own animals.
 
     POST:
-        Any authenticated role can create an animal.
+        Citizens register an owned animal; refuges register an animal to their refuge.
     """
 
     permission_classes = [
@@ -48,7 +79,7 @@ class AnimalListCreateView(APIView):
 
     def get(self, request):
 
-        queryset = animal_queryset()
+        queryset = visible_animals(request.user)
 
         serializer = AnimalListSerializer(
             queryset,
@@ -64,6 +95,11 @@ class AnimalListCreateView(APIView):
         )
 
     def post(self, request):
+        if request.user.role not in (User.Role.CITOYEN, User.Role.REFUGE):
+            return Response(
+                {"detail": "Seuls les citoyens et les refuges peuvent ajouter un animal."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         serializer = AnimalCreateSerializer(
             data=request.data,
@@ -95,6 +131,90 @@ class AnimalListCreateView(APIView):
         return Response(
             response_serializer.data,
             status=status.HTTP_201_CREATED,
+        )
+
+
+class AnimalIntakeRequestListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if request.user.role == User.Role.CITOYEN:
+            queryset = AnimalIntakeRequest.objects.filter(
+                animal__created_by=request.user
+            )
+        elif request.user.role == User.Role.REFUGE:
+            queryset = AnimalIntakeRequest.objects.filter(
+                refuge__user=request.user
+            )
+        elif request.user.role == User.Role.ADMIN:
+            queryset = AnimalIntakeRequest.objects.all()
+        else:
+            return Response(
+                {"detail": "Vous ne pouvez pas consulter ces demandes."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        queryset = queryset.select_related(
+            "animal",
+            "animal__created_by",
+            "refuge",
+        ).prefetch_related(
+            "animal__photos",
+            "animal__intake_requests__refuge",
+        )
+        return Response(
+            AnimalIntakeRequestSerializer(
+                queryset,
+                many=True,
+                context={"request": request},
+            ).data
+        )
+
+    def post(self, request):
+        serializer = AnimalIntakeRequestCreateSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        intake_request = create_intake_request(
+            animal=serializer.validated_data["animal"],
+            citizen=request.user,
+            refuge=serializer.validated_data["refuge"],
+            message=serializer.validated_data.get("message", ""),
+        )
+        return Response(
+            AnimalIntakeRequestSerializer(
+                intake_request,
+                context={"request": request},
+            ).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AnimalIntakeRequestDecisionView(APIView):
+    permission_classes = [IsAuthenticated, IsRefuge]
+
+    def post(self, request, pk, action):
+        if action not in ("accept", "reject"):
+            return Response(
+                {"detail": "Action invalide."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        intake_request = get_object_or_404(
+            AnimalIntakeRequest.objects.select_related("refuge"),
+            pk=pk,
+            refuge__user=request.user,
+        )
+        intake_request = decide_intake_request(
+            intake_request=intake_request,
+            reviewer=request.user,
+            accepted=action == "accept",
+        )
+        return Response(
+            AnimalIntakeRequestSerializer(
+                intake_request,
+                context={"request": request},
+            ).data,
+            status=status.HTTP_200_OK,
         )
 
 
@@ -133,10 +253,10 @@ class AnimalDetailView(APIView):
         Any authenticated user can view an animal.
 
     PUT/PATCH:
-        Only refuges can update an animal.
+        The citizen who registered an unassigned animal or its refuge can update it.
 
     DELETE:
-        Only refuges can delete an animal.
+        The registering citizen or responsible refuge can delete it.
     """
 
     def get_permissions(self):
@@ -144,16 +264,13 @@ class AnimalDetailView(APIView):
             return [IsAuthenticated()]
 
         if self.request.method in ["PUT", "PATCH", "DELETE"]:
-            return [
-                IsAuthenticated(),
-                IsRefuge(),
-            ]
+            return [IsAuthenticated()]
 
         return [IsAuthenticated()]
 
     def get_object(self, pk):
         return get_object_or_404(
-            animal_queryset(),
+            visible_animals(self.request.user),
             pk=pk,
         )
 
@@ -174,6 +291,15 @@ class AnimalDetailView(APIView):
 
     def put(self, request, pk):
         animal = self.get_object(pk)
+        if not can_manage_animal(request.user, animal):
+            return Response({"detail": "Vous ne pouvez pas modifier cet animal."}, status=403)
+        if request.user.role == User.Role.CITOYEN and (
+            "status" in request.data or "is_adoptable" in request.data
+        ):
+            return Response(
+                {"detail": "Un citoyen ne peut pas modifier le statut d'adoption."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         serializer = AnimalUpdateSerializer(
             animal,
@@ -208,6 +334,15 @@ class AnimalDetailView(APIView):
 
     def patch(self, request, pk):
         animal = self.get_object(pk)
+        if not can_manage_animal(request.user, animal):
+            return Response({"detail": "Vous ne pouvez pas modifier cet animal."}, status=403)
+        if request.user.role == User.Role.CITOYEN and (
+            "status" in request.data or "is_adoptable" in request.data
+        ):
+            return Response(
+                {"detail": "Un citoyen ne peut pas modifier le statut d'adoption."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         serializer = AnimalUpdateSerializer(
             animal,
@@ -243,6 +378,8 @@ class AnimalDetailView(APIView):
 
     def delete(self, request, pk):
         animal = self.get_object(pk)
+        if not can_manage_animal(request.user, animal):
+            return Response({"detail": "Vous ne pouvez pas supprimer cet animal."}, status=403)
 
         delete_animal(
             animal=animal,
@@ -267,9 +404,11 @@ class AnimalMakeAdoptableView(APIView):
     def post(self, request, pk):
 
         animal = get_object_or_404(
-            Animal,
+            visible_animals(request.user),
             pk=pk,
         )
+        if not can_manage_animal(request.user, animal) or request.user.role != User.Role.REFUGE:
+            return Response({"detail": "Seul le refuge responsable peut publier cet animal."}, status=403)
 
         animal = set_animal_adoptable(
             animal=animal,
@@ -307,9 +446,11 @@ class AnimalRemoveFromAdoptionView(APIView):
     def post(self, request, pk):
 
         animal = get_object_or_404(
-            Animal,
+            visible_animals(request.user),
             pk=pk,
         )
+        if not can_manage_animal(request.user, animal) or request.user.role != User.Role.REFUGE:
+            return Response({"detail": "Seul le refuge responsable peut gérer cet animal."}, status=403)
 
         animal = remove_animal_from_adoption(
             animal=animal,
@@ -345,9 +486,11 @@ class AnimalPhotoCreateView(APIView):
     def post(self, request, pk):
 
         animal = get_object_or_404(
-            Animal,
+            visible_animals(request.user),
             pk=pk,
         )
+        if not can_manage_animal(request.user, animal):
+            return Response({"detail": "Vous ne pouvez pas ajouter une photo à cet animal."}, status=403)
 
         image = request.FILES.get("image")
 
@@ -410,9 +553,11 @@ class AnimalMedicalRecordCreateView(APIView):
     def post(self, request, pk):
 
         animal = get_object_or_404(
-            Animal,
+            visible_animals(request.user),
             pk=pk,
         )
+        if not can_manage_animal(request.user, animal):
+            return Response({"detail": "Vous ne pouvez pas créer un dossier médical pour cet animal."}, status=403)
 
         record = create_medical_record(
             animal=animal,
@@ -455,13 +600,15 @@ class AnimalMedicalRecordDetailView(APIView):
     def get(self, request, pk):
 
         animal = get_object_or_404(
-            Animal,
+            visible_animals(request.user),
             pk=pk,
         )
 
         record = get_object_or_404(
             animal.medical_record,
         )
+        if not can_manage_animal(request.user, animal):
+            return Response({"detail": "Vous ne pouvez pas consulter ce dossier médical."}, status=403)
 
         serializer = MedicalRecordSerializer(
             record,
@@ -491,9 +638,11 @@ class MedicalEntryCreateView(APIView):
     def post(self, request, pk):
 
         animal = get_object_or_404(
-            Animal,
+            visible_animals(request.user),
             pk=pk,
         )
+        if not can_manage_animal(request.user, animal):
+            return Response({"detail": "Vous ne pouvez pas ajouter une entrée médicale."}, status=403)
 
         record = get_object_or_404(
             animal.medical_record,

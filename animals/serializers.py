@@ -1,21 +1,15 @@
 from rest_framework import serializers
 
+from accounts.models import User
+from shelters.models import Refuge
+
 from .models import (
     Animal,
+    AnimalIntakeRequest,
     AnimalPhoto,
     MedicalRecord,
     MedicalEntry,
 )
-
-
-class SpeciesSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Animal.species.field.related_model
-        fields = [
-            "id",
-            "name",
-            "icon",
-        ]
 
 
 class AnimalPhotoSerializer(serializers.ModelSerializer):
@@ -35,20 +29,14 @@ class AnimalPhotoSerializer(serializers.ModelSerializer):
 
 
 class AnimalListSerializer(serializers.ModelSerializer):
-    species_name = serializers.CharField(
-        source="species.name",
-        read_only=True,
-    )
-
-    species_icon = serializers.CharField(
-        source="species.icon",
-        read_only=True,
-    )
-
     refuge_name = serializers.CharField(
         source="refuge.name",
         read_only=True,
+        allow_null=True,
     )
+    intake_request_status = serializers.SerializerMethodField()
+    intake_refuge_name = serializers.SerializerMethodField()
+    is_mine = serializers.SerializerMethodField()
 
     primary_photo = serializers.SerializerMethodField()
 
@@ -73,10 +61,6 @@ class AnimalListSerializer(serializers.ModelSerializer):
             "id",
             "name",
 
-            "species",
-            "species_name",
-            "species_icon",
-
             "breed",
             "estimated_age_months",
             "sex",
@@ -93,12 +77,45 @@ class AnimalListSerializer(serializers.ModelSerializer):
 
             "refuge",
             "refuge_name",
+            "is_mine",
+            "intake_request_status",
+            "intake_refuge_name",
 
             "primary_photo",
 
             "created_at",
             "updated_at",
         ]
+
+    def _latest_intake_request(self, obj):
+        requests = getattr(obj, "intake_requests", None)
+        if requests is None:
+            return obj.intake_requests.order_by("-created_at").first()
+        return next(iter(requests.all()), None)
+
+    def get_intake_request_status(self, obj):
+        if obj.created_by_id != getattr(
+            getattr(self.context.get("request"), "user", None),
+            "id",
+            None,
+        ):
+            return None
+        request = self._latest_intake_request(obj)
+        return request.status if request else None
+
+    def get_intake_refuge_name(self, obj):
+        if obj.created_by_id != getattr(
+            getattr(self.context.get("request"), "user", None),
+            "id",
+            None,
+        ):
+            return None
+        request = self._latest_intake_request(obj)
+        return request.refuge.name if request else None
+
+    def get_is_mine(self, obj):
+        request = self.context.get("request")
+        return bool(request and obj.created_by_id == request.user.pk)
 
     def get_primary_photo(self, obj):
         photo = obj.photos.filter(
@@ -122,19 +139,10 @@ class AnimalListSerializer(serializers.ModelSerializer):
 
 
 class AnimalDetailSerializer(serializers.ModelSerializer):
-    species_name = serializers.CharField(
-        source="species.name",
-        read_only=True,
-    )
-
-    species_icon = serializers.CharField(
-        source="species.icon",
-        read_only=True,
-    )
-
     refuge_name = serializers.CharField(
         source="refuge.name",
         read_only=True,
+        allow_null=True,
     )
 
     photos = AnimalPhotoSerializer(
@@ -156,16 +164,15 @@ class AnimalDetailSerializer(serializers.ModelSerializer):
         source="get_size_display",
         read_only=True,
     )
+    is_mine = serializers.SerializerMethodField()
+    intake_request_status = serializers.SerializerMethodField()
+    intake_refuge_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Animal
         fields = [
             "id",
             "name",
-
-            "species",
-            "species_name",
-            "species_icon",
 
             "breed",
             "estimated_age_months",
@@ -186,6 +193,9 @@ class AnimalDetailSerializer(serializers.ModelSerializer):
 
             "refuge",
             "refuge_name",
+            "is_mine",
+            "intake_request_status",
+            "intake_refuge_name",
 
             "source_report",
 
@@ -201,75 +211,68 @@ class AnimalDetailSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def get_is_mine(self, obj):
+        request = self.context.get("request")
+        return bool(request and obj.created_by_id == request.user.pk)
+
+    def _latest_intake_request(self, obj):
+        return next(iter(obj.intake_requests.all()), None)
+
+    def get_intake_request_status(self, obj):
+        if not self.get_is_mine(obj):
+            return None
+        intake_request = self._latest_intake_request(obj)
+        return intake_request.status if intake_request else None
+
+    def get_intake_refuge_name(self, obj):
+        if not self.get_is_mine(obj):
+            return None
+        intake_request = self._latest_intake_request(obj)
+        return intake_request.refuge.name if intake_request else None
+
 
 class AnimalCreateSerializer(serializers.ModelSerializer):
+    intake_refuge = serializers.PrimaryKeyRelatedField(
+        queryset=Refuge.objects.all(),
+        write_only=True,
+        required=False,
+    )
+    intake_message = serializers.CharField(
+        write_only=True,
+        required=False,
+        allow_blank=True,
+    )
+
     class Meta:
         model = Animal
         fields = [
             "name",
-            "species",
             "breed",
             "estimated_age_months",
             "sex",
             "weight_kg",
             "color",
             "behavior",
-            "status",
             "size",
-            "refuge",
-            "source_report",
             "is_adoptable",
+            "intake_refuge",
+            "intake_message",
         ]
 
     def validate(self, attrs):
-        status = attrs.get(
-            "status",
-            Animal.Status.IN_SHELTER,
-        )
-
-        is_adoptable = attrs.get(
-            "is_adoptable",
-            False,
-        )
-
-        refuge = attrs.get("refuge")
-
-        # An adoptable animal must be in a refuge.
-        if is_adoptable:
-
-            if status != Animal.Status.IN_SHELTER:
+        role = self.context["request"].user.role
+        if role == User.Role.CITOYEN:
+            attrs["is_adoptable"] = False
+        elif role == User.Role.REFUGE:
+            attrs["is_adoptable"] = attrs.get("is_adoptable", False)
+            if "intake_refuge" in attrs:
                 raise serializers.ValidationError(
-                    {
-                        "is_adoptable": (
-                            "Un animal disponible à "
-                            "l'adoption doit être "
-                            "dans un refuge."
-                        )
-                    }
+                    {"intake_refuge": "Seul un citoyen peut demander une prise en charge."}
                 )
-
-            if refuge is None:
-                raise serializers.ValidationError(
-                    {
-                        "refuge": (
-                            "Un animal disponible à "
-                            "l'adoption doit être "
-                            "associé à un refuge."
-                        )
-                    }
-                )
-
-        # An adopted animal cannot remain adoptable.
-        if status == Animal.Status.ADOPTED:
-            if is_adoptable:
-                raise serializers.ValidationError(
-                    {
-                        "is_adoptable": (
-                            "Un animal adopté ne peut "
-                            "pas être disponible à l'adoption."
-                        )
-                    }
-                )
+        else:
+            raise serializers.ValidationError(
+                {"detail": "Seuls les citoyens et les refuges peuvent ajouter un animal."}
+            )
 
         return attrs
 
@@ -279,7 +282,6 @@ class AnimalUpdateSerializer(serializers.ModelSerializer):
         model = Animal
         fields = [
             "name",
-            "species",
             "breed",
             "estimated_age_months",
             "sex",
@@ -288,7 +290,6 @@ class AnimalUpdateSerializer(serializers.ModelSerializer):
             "behavior",
             "status",
             "size",
-            "refuge",
             "is_adoptable",
         ]
 
@@ -306,10 +307,7 @@ class AnimalUpdateSerializer(serializers.ModelSerializer):
             instance.is_adoptable,
         )
 
-        refuge = attrs.get(
-            "refuge",
-            instance.refuge,
-        )
+        refuge = instance.refuge
 
         if is_adoptable:
 
@@ -346,6 +344,53 @@ class AnimalUpdateSerializer(serializers.ModelSerializer):
                     }
                 )
 
+        return attrs
+
+
+class AnimalIntakeRequestSerializer(serializers.ModelSerializer):
+    animal_details = AnimalDetailSerializer(source="animal", read_only=True)
+    animal_name = serializers.CharField(source="animal.name", read_only=True)
+    animal_breed = serializers.CharField(source="animal.breed", read_only=True)
+    refuge_name = serializers.CharField(source="refuge.name", read_only=True)
+    citizen_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AnimalIntakeRequest
+        fields = [
+            "id",
+            "animal",
+            "animal_name",
+            "animal_breed",
+            "animal_details",
+            "refuge",
+            "refuge_name",
+            "citizen_name",
+            "status",
+            "message",
+            "created_at",
+            "reviewed_at",
+        ]
+        read_only_fields = fields
+
+    def get_citizen_name(self, obj):
+        creator = obj.animal.created_by
+        if creator is None:
+            return ""
+        return creator.get_full_name().strip() or creator.username
+
+
+class AnimalIntakeRequestCreateSerializer(serializers.Serializer):
+    animal = serializers.PrimaryKeyRelatedField(queryset=Animal.objects.all())
+    refuge = serializers.PrimaryKeyRelatedField(queryset=Refuge.objects.all())
+    message = serializers.CharField(required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+        animal = attrs["animal"]
+        if user.role != User.Role.CITOYEN or animal.created_by_id != user.pk:
+            raise serializers.ValidationError(
+                {"animal": "Vous ne pouvez demander la prise en charge que de votre animal."}
+            )
         return attrs
 
 

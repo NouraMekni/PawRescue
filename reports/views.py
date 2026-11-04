@@ -29,7 +29,6 @@ def visible_reports(user):
 
 def report_queryset():
     return Report.objects.select_related(
-        "species",
         "assigned_refuge",
         "reporter",
     ).prefetch_related("photos")
@@ -86,7 +85,7 @@ class ReportNearbyView(APIView):
             OpenApiParameter("latitude", float, required=True),
             OpenApiParameter("longitude", float, required=True),
             OpenApiParameter("radius_km", float, required=False),
-            OpenApiParameter("species", int, required=False),
+            OpenApiParameter("species", str, required=False),
             OpenApiParameter("status", str, required=False),
         ],
         responses={200: ReportSerializer(many=True)},
@@ -109,7 +108,7 @@ class ReportNearbyView(APIView):
         species = request.query_params.get("species")
         report_status = request.query_params.get("status")
         if species:
-            reports = reports.filter(species_id=species)
+            reports = reports.filter(species__iexact=species.strip())
         if report_status:
             reports = reports.filter(status=report_status)
 

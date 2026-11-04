@@ -2,6 +2,8 @@ from django.urls import path
 
 from .views import (
     AnimalListCreateView,
+    AnimalIntakeRequestListCreateView,
+    AnimalIntakeRequestDecisionView,
     AdoptableAnimalListView,
     AnimalDetailView,
     AnimalMakeAdoptableView,
@@ -26,6 +28,16 @@ urlpatterns = [
         "adoptable/",
         AdoptableAnimalListView.as_view(),
         name="animal-adoptable-list",
+    ),
+    path(
+        "intake-requests/",
+        AnimalIntakeRequestListCreateView.as_view(),
+        name="animal-intake-request-list-create",
+    ),
+    path(
+        "intake-requests/<int:pk>/<str:action>/",
+        AnimalIntakeRequestDecisionView.as_view(),
+        name="animal-intake-request-decision",
     ),
 
     path(

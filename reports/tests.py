@@ -5,7 +5,6 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 from rest_framework.test import APITestCase
 
-from animals.models import Species
 from shelters.models import Refuge
 
 User = get_user_model()
@@ -19,8 +18,6 @@ def jpeg_file(name="dog.jpg"):
 
 class ReportApiTests(APITestCase):
     def setUp(self):
-        self.chien = Species.objects.create(name="Chien")
-        self.chat = Species.objects.create(name="Chat")
         self.citizen = User.objects.create_user(
             username="sara",
             email="sara@test.tn",
@@ -46,7 +43,8 @@ class ReportApiTests(APITestCase):
             longitude=10.18,
             is_verified=True,
         )
-        self.refuge.accepted_species.add(self.chien)
+        self.refuge.accepted_species = ["Chien"]
+        self.refuge.save(update_fields=["accepted_species"])
         far_user = User.objects.create_user(
             username="far",
             email="far@test.tn",
@@ -59,7 +57,8 @@ class ReportApiTests(APITestCase):
             latitude=34.74,
             longitude=10.76,
         )
-        self.far_refuge.accepted_species.add(self.chat)
+        self.far_refuge.accepted_species = ["Chat"]
+        self.far_refuge.save(update_fields=["accepted_species"])
         self.benevole = User.objects.create_user(
             username="karim",
             email="karim@test.tn",
@@ -81,7 +80,7 @@ class ReportApiTests(APITestCase):
             "/api/reports/",
             {
                 "type": "stray",
-                "species": self.chien.id,
+                "species": "Chien",
                 "description": "Chien errant",
                 "latitude": 36.81,
                 "longitude": 10.19,
@@ -92,6 +91,7 @@ class ReportApiTests(APITestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(response.data["assigned_refuge"], self.refuge.id)
         self.assertEqual(response.data["status"], "assigned")
+        self.assertEqual(response.data["species"], "Chien")
         self.assertEqual(response.data["reporter"], self.citizen.id)
         self.assertEqual(len(response.data["photos"]), 1)
         self.assertEqual(response.data["nearest_refuges"][0]["id"], self.refuge.id)
@@ -110,6 +110,23 @@ class ReportApiTests(APITestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertIn("severity", response.data)
+
+    def test_species_text_matches_refuge_preferences_case_insensitively(self):
+        self.login("sara@test.tn")
+        response = self.client.post(
+            "/api/reports/",
+            {
+                "type": "stray",
+                "species": " chien ",
+                "latitude": 36.81,
+                "longitude": 10.19,
+                "photos": jpeg_file(),
+            },
+            format="multipart",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["species"], "chien")
+        self.assertEqual(response.data["assigned_refuge"], self.refuge.id)
 
     def test_lists_are_scoped_to_the_caller(self):
         self.login("sara@test.tn")

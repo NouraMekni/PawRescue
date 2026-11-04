@@ -2,7 +2,7 @@ from unittest.mock import patch
 from django.db import transaction
 from rest_framework.test import APITestCase
 from accounts.models import User
-from animals.models import Animal, Species
+from animals.models import Animal
 from shelters.models import Refuge
 from notifications.models import Notification
 from notifications.services import notify
@@ -18,8 +18,7 @@ class AdoptionFlowTests(APITestCase):
         self.admin = User.objects.create_user(username="admin", role=User.Role.ADMIN)
         self.refuge = Refuge.objects.create(user=self.owner, name="Refuge de Tunis", latitude=36.8, longitude=10.2)
         self.other_refuge = Refuge.objects.create(user=self.other_owner, name="Autre refuge", latitude=36.8, longitude=10.3)
-        species = Species.objects.create(name="Chien")
-        self.animal = Animal.objects.create(name="Milo", species=species, refuge=self.refuge, is_adoptable=True)
+        self.animal = Animal.objects.create(name="Milo", breed="Labrador", refuge=self.refuge, is_adoptable=True)
 
     def create_request(self, user=None):
         self.client.force_authenticate(user or self.volunteer)

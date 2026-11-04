@@ -18,9 +18,17 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 def nearest_refuges(latitude, longitude, species=None, limit=5):
     refuges = Refuge.objects.all()
-    if species is not None:
-        matching = refuges.filter(accepted_species=species)
-        if matching.exists():
+    if species:
+        normalized_species = species.strip().casefold()
+        matching = [
+            refuge
+            for refuge in refuges
+            if any(
+                accepted.casefold() == normalized_species
+                for accepted in refuge.accepted_species
+            )
+        ]
+        if matching:
             refuges = matching
 
     ranked = [

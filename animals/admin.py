@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Animal, AnimalPhoto, MedicalEntry, MedicalRecord, Species
+from .models import Animal, AnimalPhoto, MedicalEntry, MedicalRecord
 
 
 class AnimalPhotoInline(admin.TabularInline):
@@ -13,16 +13,10 @@ class MedicalEntryInline(admin.TabularInline):
     extra = 0
 
 
-@admin.register(Species)
-class SpeciesAdmin(admin.ModelAdmin):
-    list_display = ("name", "icon")
-    search_fields = ("name",)
-
-
 @admin.register(Animal)
 class AnimalAdmin(admin.ModelAdmin):
-    list_display = ("name", "species", "refuge", "status", "is_adoptable", "created_at")
-    list_filter = ("status", "species", "is_adoptable", "sex")
+    list_display = ("name", "breed", "refuge", "status", "is_adoptable", "created_at")
+    list_filter = ("status", "is_adoptable", "sex")
     search_fields = ("name", "breed", "color")
     inlines = [AnimalPhotoInline]
 

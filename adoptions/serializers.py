@@ -22,11 +22,6 @@ class AdoptionAnimalSerializer(serializers.ModelSerializer):
         read_only=True,
     )
 
-    species_name = serializers.CharField(
-        source="species.name",
-        read_only=True,
-    )
-
     refuge_name = serializers.CharField(
         source="refuge.name",
         read_only=True,
@@ -37,8 +32,6 @@ class AdoptionAnimalSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "name",
-            "species",
-            "species_name",
             "breed",
             "estimated_age_months",
             "sex",

@@ -17,7 +17,6 @@ class RefugeAdmin(ApprovalEmailMixin, admin.ModelAdmin):
     search_fields = ("name", "rne", "official_email", "user__email", "user__username")
     readonly_fields = ("verification_document",)
     list_select_related = ("user",)
-    filter_horizontal = ("accepted_species",)
     inlines = [RefugeMembershipInline]
     fieldsets = (
         (

@@ -12,7 +12,6 @@ from rest_framework.test import APITestCase
 
 from accounts.admin import VeterinaireProfileAdmin
 from accounts.models import VeterinaireProfile
-from animals.models import Species
 from shelters.admin import RefugeAdmin
 from shelters.models import Refuge
 
@@ -104,7 +103,6 @@ class AuthApiTests(APITestCase):
         )
         self.client.force_authenticate(user=user)
 
-        species = Species.objects.create(name="Chien")
         me = self.client.patch(
             "/api/auth/me/",
             {
@@ -112,14 +110,14 @@ class AuthApiTests(APITestCase):
                     "name": "Refuge Tunis",
                     "latitude": 36.8,
                     "longitude": 10.18,
-                    "accepted_species": [species.id],
+                    "accepted_species": ["Chien", "Chat"],
                 }
             },
             format="json",
         )
         self.assertEqual(me.status_code, 200)
         self.assertEqual(me.data["profile"]["name"], "Refuge Tunis")
-        self.assertEqual(me.data["profile"]["accepted_species"], [species.id])
+        self.assertEqual(me.data["profile"]["accepted_species"], ["Chien", "Chat"])
         self.assertTrue(User.objects.get(email="refuge@example.com").refuge)
 
     def test_pending_refuge_cannot_login_until_verified(self):

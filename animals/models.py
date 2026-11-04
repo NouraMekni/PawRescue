@@ -2,18 +2,6 @@ from django.conf import settings
 from django.db import models
 
 
-class Species(models.Model):
-    name = models.CharField(max_length=100, unique=True)
-    icon = models.CharField(max_length=50, blank=True)
-
-    class Meta:
-        verbose_name_plural = "species"
-        ordering = ["name"]
-
-    def __str__(self):
-        return self.name
-
-
 class Animal(models.Model):
     class Sex(models.TextChoices):
         MALE = "M", "Mâle"
@@ -21,6 +9,7 @@ class Animal(models.Model):
         UNKNOWN = "unknown", "Inconnu"
 
     class Status(models.TextChoices):
+        OWNED = "owned", "Chez son propriétaire"
         STRAY = "stray", "Errant"
         RESCUED = "rescued", "Secouru"
         IN_SHELTER = "in_shelter", "En refuge"
@@ -34,8 +23,17 @@ class Animal(models.Model):
 
     refuge = models.ForeignKey(
         "shelters.Refuge",
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="animals",
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_animals",
     )
     source_report = models.OneToOneField(
         "reports.Report",
@@ -45,12 +43,7 @@ class Animal(models.Model):
         related_name="created_animal",
     )
     name = models.CharField(max_length=100)
-    species = models.ForeignKey(
-        Species,
-        on_delete=models.PROTECT,
-        related_name="animals",
-    )
-    breed = models.CharField(max_length=100, blank=True)
+    breed = models.CharField(max_length=250, blank=True)
     estimated_age_months = models.PositiveIntegerField(null=True, blank=True)
     sex = models.CharField(max_length=10, choices=Sex.choices, default=Sex.UNKNOWN)
     weight_kg = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
@@ -70,7 +63,47 @@ class Animal(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.name} ({self.species})"
+        return self.name
+
+
+class AnimalIntakeRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "En attente"
+        ACCEPTED = "accepted", "Acceptée"
+        REJECTED = "rejected", "Refusée"
+        CANCELLED = "cancelled", "Annulée"
+
+    animal = models.ForeignKey(
+        Animal,
+        on_delete=models.CASCADE,
+        related_name="intake_requests",
+    )
+    refuge = models.ForeignKey(
+        "shelters.Refuge",
+        on_delete=models.CASCADE,
+        related_name="animal_intake_requests",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    message = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["animal"],
+                condition=models.Q(status="pending"),
+                name="unique_pending_animal_intake_request",
+            )
+        ]
+
+    def __str__(self):
+        return f"Prise en charge {self.animal} — {self.refuge} ({self.status})"
 
 
 class AnimalPhoto(models.Model):

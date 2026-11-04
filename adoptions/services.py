@@ -40,7 +40,7 @@ def create_adoption_request(*, applicant, animal, message=""):
         raise ValidationError("Cet animal n'est pas disponible à l'adoption.")
     if animal.refuge_id is None:
         raise ValidationError("Cet animal n'est associé à aucun refuge.")
-    if animal.refuge.user_id == applicant.pk:
+    if animal.refuge.user_id == applicant.pk or animal.created_by_id == applicant.pk:
         raise PermissionDenied("Vous ne pouvez pas demander l'adoption de votre propre animal.")
     if AdoptionRequest.objects.filter(animal=animal, applicant=applicant, status=AdoptionRequest.Status.PENDING).exists():
         raise ValidationError("Vous avez déjà une demande d'adoption en attente pour cet animal.")
@@ -152,5 +152,5 @@ def visible_adoptions(user):
 
 def adoption_queryset():
     return AdoptionRequest.objects.select_related(
-        "animal", "animal__species", "animal__refuge", "applicant", "refuge", "reviewed_by",
+        "animal", "animal__refuge", "applicant", "refuge", "reviewed_by",
     ).prefetch_related("animal__photos")

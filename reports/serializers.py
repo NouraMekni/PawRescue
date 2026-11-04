@@ -80,6 +80,7 @@ class ReportSerializer(serializers.ModelSerializer):
 
 class ReportCreateSerializer(serializers.ModelSerializer):
     photos = PhotosField(write_only=True, allow_empty=False)
+    species = serializers.CharField(required=False, allow_blank=True, max_length=100)
 
     class Meta:
         model = Report
@@ -102,6 +103,8 @@ class ReportCreateSerializer(serializers.ModelSerializer):
             )
         if attrs["type"] == Report.Type.STRAY:
             attrs["severity"] = ""
+        if "species" in attrs:
+            attrs["species"] = attrs["species"].strip()
         return attrs
 
     @transaction.atomic
