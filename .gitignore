@@ -29,3 +29,6 @@ staticfiles/
 *.swp
 .DS_Store
 Thumbs.db
+
+#firebase
+firebase/

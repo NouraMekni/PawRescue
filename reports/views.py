@@ -121,3 +121,76 @@ class ReportNearbyView(APIView):
                 nearby.append((distance, data))
         nearby.sort(key=lambda item: item[0])
         return Response([item[1] for item in nearby])
+
+
+class ReportMapView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("type", str, required=False),
+            OpenApiParameter("species", str, required=False),
+            OpenApiParameter("status", str, required=False),
+        ],
+        responses={200: ReportSerializer(many=True)},
+    )
+    def get(self, request):
+        allowed_roles = (
+            User.Role.CITOYEN,
+            User.Role.BENEVOLE,
+            User.Role.REFUGE,
+            User.Role.VETERINAIRE,
+            User.Role.ADMIN,
+        )
+        if request.user.role not in allowed_roles:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+
+        reports = report_queryset().exclude(
+            status__in=[
+                Report.Status.CLOSED,
+                Report.Status.REJECTED,
+                Report.Status.RESCUED,
+            ]
+        )
+
+        report_type = request.query_params.get("type")
+        species = request.query_params.get("species")
+        report_status = request.query_params.get("status")
+
+        if report_type:
+            if report_type not in (Report.Type.STRAY, Report.Type.INJURED):
+                return Response(
+                    {"detail": "type invalide."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            reports = reports.filter(type=report_type)
+
+        if species:
+            reports = reports.filter(species__iexact=species.strip())
+
+        if report_status:
+            valid_statuses = {choice[0] for choice in Report.Status.choices}
+            if report_status not in valid_statuses:
+                return Response(
+                    {"detail": "status invalide."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            reports = reports.filter(status=report_status)
+
+        reports = reports.exclude(
+            latitude__lt=-90,
+        ).exclude(
+            latitude__gt=90,
+        ).exclude(
+            longitude__lt=-180,
+        ).exclude(
+            longitude__gt=180,
+        )
+
+        return Response(
+            ReportSerializer(
+                reports,
+                many=True,
+                context={"request": request},
+            ).data
+        )

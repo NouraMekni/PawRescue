@@ -194,3 +194,61 @@ class ReportApiTests(APITestCase):
             {"latitude": 33.8, "longitude": 10.1, "radius_km": 5},
         )
         self.assertEqual(far.data, [])
+
+    def test_map_feed_lists_active_reports_and_supports_filters(self):
+        self.login("sara@test.tn")
+        stray = self.client.post(
+            "/api/reports/",
+            {
+                "type": "stray",
+                "species": "Chien",
+                "latitude": 36.81,
+                "longitude": 10.19,
+                "photos": jpeg_file("stray.jpg"),
+            },
+            format="multipart",
+        )
+        injured = self.client.post(
+            "/api/reports/",
+            {
+                "type": "injured",
+                "species": "Chat",
+                "severity": "critical",
+                "latitude": 36.82,
+                "longitude": 10.20,
+                "photos": jpeg_file("injured.jpg"),
+            },
+            format="multipart",
+        )
+        self.assertEqual(stray.status_code, 201)
+        self.assertEqual(injured.status_code, 201)
+
+        response = self.client.get("/api/reports/map/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            {item["id"] for item in response.data},
+            {stray.data["id"], injured.data["id"]},
+        )
+
+        injured_only = self.client.get("/api/reports/map/", {"type": "injured"})
+        self.assertEqual(injured_only.status_code, 200)
+        self.assertEqual([item["id"] for item in injured_only.data], [injured.data["id"]])
+
+        dog_only = self.client.get("/api/reports/map/", {"species": "chien"})
+        self.assertEqual(dog_only.status_code, 200)
+        self.assertEqual([item["id"] for item in dog_only.data], [stray.data["id"]])
+
+        pending_only = self.client.get("/api/reports/map/", {"status": "pending"})
+        self.assertEqual(pending_only.status_code, 200)
+        self.assertEqual(len(pending_only.data), 0)
+
+    def test_map_feed_rejects_invalid_filters(self):
+        self.login("sara@test.tn")
+        self.assertEqual(
+            self.client.get("/api/reports/map/", {"type": "unknown"}).status_code,
+            400,
+        )
+        self.assertEqual(
+            self.client.get("/api/reports/map/", {"status": "unknown"}).status_code,
+            400,
+        )
