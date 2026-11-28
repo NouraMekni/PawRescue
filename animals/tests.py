@@ -198,3 +198,146 @@ class CitizenAnimalIntakeTests(APITestCase):
             400,
         )
         self.assertEqual(AnimalIntakeRequest.objects.count(), 1)
+
+
+class MedicalRecordAccessTests(APITestCase):
+    def setUp(self):
+        from accounts.models import VeterinaireProfile
+        from shelters.models import RefugeMembership
+
+        self.refuge_user = User.objects.create_user(username="refuge-med", role=User.Role.REFUGE)
+        self.refuge = Refuge.objects.create(user=self.refuge_user, name="Refuge Médical")
+        self.other_refuge_user = User.objects.create_user(username="refuge-other", role=User.Role.REFUGE)
+        self.other_refuge = Refuge.objects.create(user=self.other_refuge_user, name="Autre")
+
+        self.linked_vet = User.objects.create_user(username="vet-linked", role=User.Role.VETERINAIRE)
+        VeterinaireProfile.objects.create(
+            user=self.linked_vet,
+            verification_status=VeterinaireProfile.VerificationStatus.APPROVED,
+        )
+        RefugeMembership.objects.create(
+            refuge=self.refuge,
+            user=self.linked_vet,
+            member_type=RefugeMembership.MemberType.VETERINAIRE,
+            status=RefugeMembership.Status.ACTIVE,
+        )
+        self.unlinked_vet = User.objects.create_user(username="vet-unlinked", role=User.Role.VETERINAIRE)
+        VeterinaireProfile.objects.create(
+            user=self.unlinked_vet,
+            verification_status=VeterinaireProfile.VerificationStatus.APPROVED,
+        )
+        self.pending_member_vet = User.objects.create_user(username="vet-pending", role=User.Role.VETERINAIRE)
+        VeterinaireProfile.objects.create(
+            user=self.pending_member_vet,
+            verification_status=VeterinaireProfile.VerificationStatus.APPROVED,
+        )
+        RefugeMembership.objects.create(
+            refuge=self.refuge,
+            user=self.pending_member_vet,
+            member_type=RefugeMembership.MemberType.VETERINAIRE,
+            status=RefugeMembership.Status.PENDING,
+        )
+        self.citizen = User.objects.create_user(username="citizen-med", role=User.Role.CITOYEN)
+
+        self.animal = Animal.objects.create(name="Rex", refuge=self.refuge, status=Animal.Status.IN_SHELTER)
+        self.owned = Animal.objects.create(name="Mimi", created_by=self.citizen, status=Animal.Status.OWNED)
+        self.url = f"/api/animals/{self.animal.pk}/medical/"
+
+    def create_record(self, user):
+        self.client.force_authenticate(user)
+        return self.client.post(self.url, {"allergies": "Pénicilline"}, format="json")
+
+    def test_shelter_creates_reads_updates_and_adds_entry(self):
+        response = self.create_record(self.refuge_user)
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["allergies"], "Pénicilline")
+
+        response = self.client.patch(f"{self.url}detail/", {"shelter_notes": "Calme"}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["shelter_notes"], "Calme")
+
+        response = self.client.post(
+            f"{self.url}entries/",
+            {"entry_type": "vaccine", "title": "Rage", "date": "2026-11-01", "next_due_date": "2027-11-01"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["performed_by"], self.refuge_user.pk)
+
+        response = self.client.get(f"{self.url}detail/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["entries"]), 1)
+
+        detail = self.client.get(f"/api/animals/{self.animal.pk}/").data
+        self.assertTrue(detail["can_manage_medical"])
+        self.assertTrue(detail["has_medical_record"])
+
+    def test_linked_vet_can_see_animal_and_manage_record(self):
+        self.client.force_authenticate(self.linked_vet)
+        detail = self.client.get(f"/api/animals/{self.animal.pk}/")
+        self.assertEqual(detail.status_code, 200)
+        self.assertTrue(detail.data["can_manage_medical"])
+        self.assertFalse(detail.data["has_medical_record"])
+        self.assertIn(self.animal.pk, [a["id"] for a in self.client.get("/api/animals/").data])
+
+        self.assertEqual(self.create_record(self.linked_vet).status_code, 201)
+        response = self.client.post(
+            f"{self.url}entries/",
+            {"entry_type": "diagnosis", "title": "Otite", "date": "2026-11-20"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["performed_by"], self.linked_vet.pk)
+
+    def test_unlinked_or_pending_vet_and_other_shelter_are_refused(self):
+        self.create_record(self.refuge_user)
+        for user in (self.unlinked_vet, self.pending_member_vet, self.other_refuge_user):
+            self.client.force_authenticate(user)
+            self.assertEqual(self.client.get(f"{self.url}detail/").status_code, 404, user.username)
+            self.assertEqual(self.client.post(self.url, {}, format="json").status_code, 404, user.username)
+
+    def test_adoptable_animal_visible_but_record_forbidden_to_citizen(self):
+        self.animal.is_adoptable = True
+        self.animal.save()
+        self.create_record(self.refuge_user)
+        self.client.force_authenticate(self.citizen)
+        detail = self.client.get(f"/api/animals/{self.animal.pk}/").data
+        self.assertFalse(detail["can_manage_medical"])
+        self.assertIsNone(detail["has_medical_record"])
+        self.assertEqual(self.client.get(f"{self.url}detail/").status_code, 403)
+
+    def test_owned_animal_has_no_medical_record(self):
+        self.client.force_authenticate(self.citizen)
+        response = self.client.post(f"/api/animals/{self.owned.pk}/medical/", {}, format="json")
+        self.assertEqual(response.status_code, 403)
+
+    def test_missing_record_returns_404_not_500(self):
+        self.client.force_authenticate(self.refuge_user)
+        self.assertEqual(self.client.get(f"{self.url}detail/").status_code, 404)
+        response = self.client.post(
+            f"{self.url}entries/",
+            {"entry_type": "note", "title": "x", "date": "2026-11-20"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_second_record_is_rejected(self):
+        self.assertEqual(self.create_record(self.refuge_user).status_code, 201)
+        self.assertEqual(self.create_record(self.refuge_user).status_code, 400)
+
+    def test_list_flags_animals_whose_record_user_can_manage(self):
+        other_animal = Animal.objects.create(
+            name="Nala",
+            refuge=self.other_refuge,
+            status=Animal.Status.IN_SHELTER,
+            is_adoptable=True,
+        )
+        self.client.force_authenticate(self.linked_vet)
+        rows = {row["id"]: row for row in self.client.get("/api/animals/").data}
+        self.assertTrue(rows[self.animal.pk]["can_manage_medical"])
+        self.assertFalse(rows[other_animal.pk]["can_manage_medical"])
+
+        self.client.force_authenticate(self.unlinked_vet)
+        rows = {row["id"]: row for row in self.client.get("/api/animals/").data}
+        self.assertNotIn(self.animal.pk, rows)
+        self.assertFalse(rows[other_animal.pk]["can_manage_medical"])

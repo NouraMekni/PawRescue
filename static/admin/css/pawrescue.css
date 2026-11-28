@@ -1,0 +1,100 @@
+
+/* =========================================
+   PAWRESCUE - BLUE ADMIN DASHBOARD
+========================================= */
+
+/* Main sidebar */
+.main-sidebar,
+.main-sidebar::before {
+    background: #0375cc !important;
+}
+
+/* Sidebar brand */
+.main-sidebar .brand-link {
+    background: #025da3 !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255,255,255,0.15) !important;
+}
+
+/* Sidebar text */
+.main-sidebar .nav-sidebar .nav-link {
+    color: #ffffff !important;
+}
+
+/* Sidebar icons */
+.main-sidebar .nav-sidebar .nav-icon {
+    color: #d5eaff !important;
+}
+
+/* Hover */
+.main-sidebar .nav-sidebar .nav-link:hover {
+    background: #025da3 !important;
+    color: #ffffff !important;
+}
+
+/* Active menu */
+.main-sidebar .nav-sidebar .nav-link.active {
+    background: #14b8a6 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+/* Active icon */
+.main-sidebar .nav-sidebar .nav-link.active .nav-icon {
+    color: #ffffff !important;
+}
+
+/* Submenu */
+.main-sidebar .nav-treeview .nav-link {
+    background: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Top navbar */
+.main-header.navbar {
+    background: #0375cc !important;
+    border-bottom: none !important;
+}
+
+.main-header.navbar .nav-link,
+.main-header.navbar .navbar-nav .nav-link {
+    color: #ffffff !important;
+}
+
+/* Content background */
+.content-wrapper {
+    background: #f4f8fc !important;
+}
+
+/* Page header */
+.content-header h1 {
+    color: #025da3 !important;
+}
+
+/* Cards */
+.card {
+    border-radius: 10px !important;
+    border: none !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* Buttons */
+.btn-primary {
+    background: #0375cc !important;
+    border-color: #0375cc !important;
+}
+
+.btn-primary:hover {
+    background: #025da3 !important;
+    border-color: #025da3 !important;
+}
+
+/* Tables */
+.table thead th {
+    background: #e6f2fc !important;
+    color: #025da3 !important;
+}
+
+/* Links */
+a {
+    color: #0375cc;
+}

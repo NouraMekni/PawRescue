@@ -2,10 +2,10 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from accounts.models import User
+from accounts.models import User, VeterinaireProfile
 from notifications.models import Notification
 from notifications.services import notify
-from shelters.models import Refuge
+from shelters.models import Refuge, RefugeMembership
 
 from .models import (
     Animal,
@@ -101,7 +101,7 @@ def create_intake_request(*, animal, citizen, refuge, message=""):
 
 @transaction.atomic
 def decide_intake_request(*, intake_request, reviewer, accepted):
-    intake_request = AnimalIntakeRequest.objects.select_for_update().select_related(
+    intake_request = AnimalIntakeRequest.objects.select_for_update(of=("self",)).select_related(
         "animal",
         "refuge__user",
         "animal__created_by",
@@ -195,6 +195,62 @@ def animal_queryset():
             "intake_requests__refuge",
         )
     )
+
+
+def linked_veterinaire_filter(user, prefix="refuge__"):
+    """
+    Q-style lookups matching shelters where `user` is an active vet member.
+    """
+
+    return {
+        f"{prefix}memberships__user": user,
+        f"{prefix}memberships__member_type": RefugeMembership.MemberType.VETERINAIRE,
+        f"{prefix}memberships__status": RefugeMembership.Status.ACTIVE,
+    }
+
+
+def medical_refuge_ids_for_vet(user):
+    """
+    Ids of the shelters whose medical records this vet may manage:
+    empty unless the vet is approved, then every shelter with an active
+    vet membership.
+    """
+
+    profile = getattr(user, "veterinaire_profile", None)
+    if (
+        profile is None
+        or profile.verification_status
+        != VeterinaireProfile.VerificationStatus.APPROVED
+    ):
+        return set()
+    return set(
+        Refuge.objects.filter(
+            **linked_veterinaire_filter(user, prefix=""),
+        ).values_list("pk", flat=True)
+    )
+
+
+def can_manage_medical_record(user, animal, vet_refuge_ids=None):
+    """
+    Medical records exist only for shelter animals. They are managed by the
+    shelter holding the animal, admins, and approved vets with an active
+    membership in that shelter.
+
+    `vet_refuge_ids` lets list views pass medical_refuge_ids_for_vet(user)
+    once instead of querying for every animal.
+    """
+
+    if animal.refuge_id is None:
+        return False
+    if user.role == User.Role.ADMIN:
+        return True
+    if user.role == User.Role.REFUGE:
+        return animal.refuge.user_id == user.pk
+    if user.role == User.Role.VETERINAIRE:
+        if vet_refuge_ids is None:
+            vet_refuge_ids = medical_refuge_ids_for_vet(user)
+        return animal.refuge_id in vet_refuge_ids
+    return False
 
 
 def adoptable_animals_queryset():

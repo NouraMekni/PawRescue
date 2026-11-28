@@ -1,4 +1,5 @@
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 
 from rest_framework import status
@@ -7,9 +8,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import User
-from accounts.permissions import IsRefuge, IsVeterinaire
+from accounts.permissions import IsRefuge
 
-from .models import Animal, AnimalIntakeRequest
+from .models import Animal, AnimalIntakeRequest, MedicalRecord
 
 from .serializers import (
     AnimalListSerializer,
@@ -34,8 +35,10 @@ from .services import (
     set_animal_adoptable,
     remove_animal_from_adoption,
     add_animal_photo,
+    can_manage_medical_record,
     create_medical_record,
     add_medical_entry,
+    linked_veterinaire_filter,
 )
 
 
@@ -51,7 +54,34 @@ def visible_animals(user):
         filters |= Q(created_by=user)
     elif user.role == User.Role.REFUGE:
         filters |= Q(refuge__user=user)
+    elif user.role == User.Role.VETERINAIRE:
+        filters |= Q(**linked_veterinaire_filter(user))
     return queryset.filter(filters).distinct()
+
+
+def medical_animal_or_error(request, pk):
+    """
+    Return (animal, None) when the user may manage its medical record,
+    otherwise (None, error_response).
+    """
+
+    animal = get_object_or_404(
+        visible_animals(request.user),
+        pk=pk,
+    )
+    if not can_manage_medical_record(request.user, animal):
+        return None, Response(
+            {"detail": "Vous ne pouvez pas accéder au dossier médical de cet animal."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return animal, None
+
+
+def medical_record_or_404(animal):
+    try:
+        return animal.medical_record
+    except MedicalRecord.DoesNotExist:
+        raise Http404("Cet animal n'a pas encore de dossier médical.")
 
 
 def can_manage_animal(user, animal):
@@ -541,48 +571,29 @@ class AnimalPhotoCreateView(APIView):
 class AnimalMedicalRecordCreateView(APIView):
     """
     POST:
-        Create a medical record for an animal.
+        Create the medical record of a shelter animal.
+        Allowed: the shelter holding the animal, its linked vets, admins.
     """
 
     permission_classes = [
         IsAuthenticated,
-        IsRefuge,
-        IsVeterinaire,
     ]
 
     def post(self, request, pk):
+        animal, error = medical_animal_or_error(request, pk)
+        if error is not None:
+            return error
 
-        animal = get_object_or_404(
-            visible_animals(request.user),
-            pk=pk,
-        )
-        if not can_manage_animal(request.user, animal):
-            return Response({"detail": "Vous ne pouvez pas créer un dossier médical pour cet animal."}, status=403)
+        serializer = MedicalRecordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
         record = create_medical_record(
             animal=animal,
-            allergies=request.data.get(
-                "allergies",
-                "",
-            ),
-            shelter_notes=request.data.get(
-                "shelter_notes",
-                "",
-            ),
-            next_appointment=request.data.get(
-                "next_appointment",
-            ),
-        )
-
-        serializer = MedicalRecordSerializer(
-            record,
-            context={
-                "request": request,
-            },
+            **serializer.validated_data,
         )
 
         return Response(
-            serializer.data,
+            MedicalRecordSerializer(record, context={"request": request}).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -590,7 +601,10 @@ class AnimalMedicalRecordCreateView(APIView):
 class AnimalMedicalRecordDetailView(APIView):
     """
     GET:
-        View the medical record of an animal.
+        View the medical record of a shelter animal.
+
+    PATCH:
+        Update allergies, shelter notes or the next appointment.
     """
 
     permission_classes = [
@@ -598,27 +612,34 @@ class AnimalMedicalRecordDetailView(APIView):
     ]
 
     def get(self, request, pk):
+        animal, error = medical_animal_or_error(request, pk)
+        if error is not None:
+            return error
 
-        animal = get_object_or_404(
-            visible_animals(request.user),
-            pk=pk,
-        )
-
-        record = get_object_or_404(
-            animal.medical_record,
-        )
-        if not can_manage_animal(request.user, animal):
-            return Response({"detail": "Vous ne pouvez pas consulter ce dossier médical."}, status=403)
-
-        serializer = MedicalRecordSerializer(
-            record,
-            context={
-                "request": request,
-            },
-        )
+        record = medical_record_or_404(animal)
 
         return Response(
-            serializer.data,
+            MedicalRecordSerializer(record, context={"request": request}).data,
+            status=status.HTTP_200_OK,
+        )
+
+    def patch(self, request, pk):
+        animal, error = medical_animal_or_error(request, pk)
+        if error is not None:
+            return error
+
+        record = medical_record_or_404(animal)
+        serializer = MedicalRecordSerializer(
+            record,
+            data=request.data,
+            partial=True,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        record = serializer.save()
+
+        return Response(
+            MedicalRecordSerializer(record, context={"request": request}).data,
             status=status.HTTP_200_OK,
         )
 
@@ -626,35 +647,23 @@ class AnimalMedicalRecordDetailView(APIView):
 class MedicalEntryCreateView(APIView):
     """
     POST:
-        Add a medical entry.
+        Add an entry (diagnosis, treatment, vaccine, surgery, note)
+        to a shelter animal's medical record.
     """
 
     permission_classes = [
         IsAuthenticated,
-        IsRefuge,
-        IsVeterinaire,
     ]
 
     def post(self, request, pk):
+        animal, error = medical_animal_or_error(request, pk)
+        if error is not None:
+            return error
 
-        animal = get_object_or_404(
-            visible_animals(request.user),
-            pk=pk,
-        )
-        if not can_manage_animal(request.user, animal):
-            return Response({"detail": "Vous ne pouvez pas ajouter une entrée médicale."}, status=403)
+        record = medical_record_or_404(animal)
 
-        record = get_object_or_404(
-            animal.medical_record,
-        )
-
-        serializer = MedicalEntrySerializer(
-            data=request.data,
-        )
-
-        serializer.is_valid(
-            raise_exception=True
-        )
+        serializer = MedicalEntrySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
         entry = add_medical_entry(
             medical_record=record,
@@ -662,14 +671,7 @@ class MedicalEntryCreateView(APIView):
             validated_data=serializer.validated_data,
         )
 
-        response_serializer = MedicalEntrySerializer(
-            entry,
-            context={
-                "request": request,
-            },
-        )
-
         return Response(
-            response_serializer.data,
+            MedicalEntrySerializer(entry, context={"request": request}).data,
             status=status.HTTP_201_CREATED,
         )

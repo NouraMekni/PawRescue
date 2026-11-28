@@ -10,6 +10,7 @@ from .models import (
     MedicalRecord,
     MedicalEntry,
 )
+from .services import can_manage_medical_record, medical_refuge_ids_for_vet
 
 
 class AnimalPhotoSerializer(serializers.ModelSerializer):
@@ -37,6 +38,7 @@ class AnimalListSerializer(serializers.ModelSerializer):
     intake_request_status = serializers.SerializerMethodField()
     intake_refuge_name = serializers.SerializerMethodField()
     is_mine = serializers.SerializerMethodField()
+    can_manage_medical = serializers.SerializerMethodField()
 
     primary_photo = serializers.SerializerMethodField()
 
@@ -80,12 +82,27 @@ class AnimalListSerializer(serializers.ModelSerializer):
             "is_mine",
             "intake_request_status",
             "intake_refuge_name",
+            "can_manage_medical",
 
             "primary_photo",
 
             "created_at",
             "updated_at",
         ]
+
+    def get_can_manage_medical(self, obj):
+        request = self.context.get("request")
+        if request is None:
+            return False
+        user = request.user
+        vet_refuge_ids = None
+        if user.role == User.Role.VETERINAIRE:
+            # With many=True this child serializer is reused for every row,
+            # so the vet's shelters are looked up once per response.
+            if not hasattr(self, "_vet_refuge_ids"):
+                self._vet_refuge_ids = medical_refuge_ids_for_vet(user)
+            vet_refuge_ids = self._vet_refuge_ids
+        return can_manage_medical_record(user, obj, vet_refuge_ids)
 
     def _latest_intake_request(self, obj):
         requests = getattr(obj, "intake_requests", None)
@@ -167,6 +184,8 @@ class AnimalDetailSerializer(serializers.ModelSerializer):
     is_mine = serializers.SerializerMethodField()
     intake_request_status = serializers.SerializerMethodField()
     intake_refuge_name = serializers.SerializerMethodField()
+    can_manage_medical = serializers.SerializerMethodField()
+    has_medical_record = serializers.SerializerMethodField()
 
     class Meta:
         model = Animal
@@ -196,6 +215,8 @@ class AnimalDetailSerializer(serializers.ModelSerializer):
             "is_mine",
             "intake_request_status",
             "intake_refuge_name",
+            "can_manage_medical",
+            "has_medical_record",
 
             "source_report",
 
@@ -229,6 +250,15 @@ class AnimalDetailSerializer(serializers.ModelSerializer):
             return None
         intake_request = self._latest_intake_request(obj)
         return intake_request.refuge.name if intake_request else None
+
+    def get_can_manage_medical(self, obj):
+        request = self.context.get("request")
+        return bool(request and can_manage_medical_record(request.user, obj))
+
+    def get_has_medical_record(self, obj):
+        if not self.get_can_manage_medical(obj):
+            return None
+        return MedicalRecord.objects.filter(animal=obj).exists()
 
 
 class AnimalCreateSerializer(serializers.ModelSerializer):

@@ -6,6 +6,8 @@ from pathlib import Path
 from datetime import timedelta
 import os
 
+from django.contrib.gis import db
+from django.template.backends import django
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -16,6 +18,7 @@ DEBUG = os.getenv("DEBUG", "True") == "True"
 ALLOWED_HOSTS = ["*"]
 
 INSTALLED_APPS = [
+    'jazzmin',
     "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
@@ -77,10 +80,17 @@ CHANNEL_LAYERS = {
 }
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-        "OPTIONS": {"timeout": 20},
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'pawdb',
+        'USER': 'paw',
+        'PASSWORD': 'paw',
+        'HOST': 'localhost',
+        'PORT': '5432',
+    },
+     'sqlite_source': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 
@@ -97,6 +107,9 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -137,3 +150,55 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").strip().lower() in {"1", "tru
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
+
+
+JAZZMIN_SETTINGS = {
+    "site_title": "PawRescue Administration",
+    "site_header": "PawRescue",
+    "site_brand": "PawRescue",
+    "welcome_sign": "Welcome to PawRescue Dashboard",
+    "copyright": "PawRescue",
+
+    "show_sidebar": True,
+    "navigation_expanded": True,
+
+    "theme": "simplex",
+    "dark_mode_theme": None,
+
+    "order_with_respect_to": [
+        "auth",
+        "users",
+        "animals",
+        "adoptions",
+    ],
+
+    "custom_css": "admin/css/pawrescue.css",
+
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+    },
+}
+JAZZMIN_UI_TWEAKS = {
+    "theme": "simplex",
+    "dark_mode_theme": None,
+
+    "sidebar": "sidebar-dark-primary",
+    "brand_colour": "navbar-primary",
+    "accent": "accent-teal",
+
+    "navbar": "navbar-primary navbar-dark",
+    "no_navbar_border": True,
+
+    "sidebar_fixed": True,
+    "navbar_fixed": True,
+
+    "sidebar_nav_small_text": False,
+    "sidebar_nav_compact_style": False,
+    "sidebar_nav_flat_style": True,
+    "sidebar_nav_child_indent": True,
+
+    "body_small_text": False,
+    "brand_small_text": False,
+}

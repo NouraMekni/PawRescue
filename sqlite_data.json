@@ -1,0 +1,1360 @@
+[
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$r7cojQbgpT1f7ILScIyj03$exSWG1tf42Wr26N8CfhAQvyhf8jlUsapYpCdKu/RkYU=",
+    "last_login": "2026-11-18T18:31:08.013Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "noura.mekni98@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-09-24T13:40:33.883Z",
+    "role": "citoyen",
+    "phone": "",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$s1ZrIvtcLnl8Uxb0mR8vbF$tvy5+/Z0dtBKltPgJnnffURP02saHDh2D5s0/u4Rhjs=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "user",
+    "first_name": "",
+    "last_name": "",
+    "email": "user@example.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-28T10:01:12.216Z",
+    "role": "citoyen",
+    "phone": "string",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$OWzmVqykDCI8aREi8HJhM9$+m+mPce2HeRQdMc7o3V055vrpNY4N0PpOcx0KwfqBec=",
+    "last_login": "2026-09-28T10:51:41.140Z",
+    "is_superuser": false,
+    "username": "sara.citoyen",
+    "first_name": "",
+    "last_name": "",
+    "email": "sara.citoyen@test.tn",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-28T10:38:03.424Z",
+    "role": "citoyen",
+    "phone": "22999888",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$B0G8QEHB3hG1SjYBszq7U1$LtoiAF+N+Nu8hPKibCkhB+tSZ4T1pYPKLFQR0aXu2Do=",
+    "last_login": "2026-09-30T13:11:57.024Z",
+    "is_superuser": false,
+    "username": "user2",
+    "first_name": "",
+    "last_name": "",
+    "email": "user2@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T13:11:55.184Z",
+    "role": "citoyen",
+    "phone": "",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$muRbxVP1scvmwmxWCaU9L9$NrmI//3XT3WO9nEeHQuyt23Fxk0/4u7FmY9YYwRUTDc=",
+    "last_login": "2026-09-30T13:45:12.596Z",
+    "is_superuser": false,
+    "username": "user5",
+    "first_name": "user5",
+    "last_name": "user5",
+    "email": "user5@mail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T13:45:10.504Z",
+    "role": "citoyen",
+    "phone": "",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$TnqbHNWRVgedB2SGfwZ4Kz$2YGZZwBQFL9uOvrbRRAv2vf6pi5XTUuxFg8nITz+bXU=",
+    "last_login": "2026-11-19T12:40:38.534Z",
+    "is_superuser": false,
+    "username": "user6",
+    "first_name": "user6",
+    "last_name": "user6",
+    "email": "user6@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T13:46:55.380Z",
+    "role": "citoyen",
+    "phone": "25252525",
+    "fcm_token": "",
+    "photo": "users/photos/ct1.jpg",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$xIBl40g4jl1Lest2UlP7WQ$BMF1Xr52bhQGr51NeDt4HWjYY2SibulQKQe1qst17eg=",
+    "last_login": "2026-10-01T13:14:33.179Z",
+    "is_superuser": false,
+    "username": "meknih61",
+    "first_name": "vet1",
+    "last_name": "vet1",
+    "email": "meknih61@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T14:58:51.269Z",
+    "role": "veterinaire",
+    "phone": "+21625547596",
+    "fcm_token": "",
+    "photo": "users/photos/vet1_dFjrF2V.jpg",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$Ozz1LYSX2PJCvBm29NTRQf$N8osnBk6EL3pSFzd0ENlGaptaalr+7AkaFmmRr9q5L8=",
+    "last_login": "2026-11-18T18:35:45.682Z",
+    "is_superuser": false,
+    "username": "refuge1",
+    "first_name": "refuge1",
+    "last_name": "refuge1",
+    "email": "refuge1@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T16:13:06.557Z",
+    "role": "refuge",
+    "phone": "",
+    "fcm_token": "",
+    "photo": "users/photos/Sans_titre-removebg-preview.png",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$MrUzMeEvEQzLSQMJFfXjRg$oK/wnnx/PGxRedIdvkJu5Dun96qeTJ3t2Z85sXwG6Ik=",
+    "last_login": "2026-10-01T13:05:15.007Z",
+    "is_superuser": false,
+    "username": "refuge2",
+    "first_name": "yup",
+    "last_name": "refuge 2",
+    "email": "refuge2@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-09-30T19:01:05.752Z",
+    "role": "refuge",
+    "phone": "",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$F0Kwy9rmEobMHsSe6wFkxx$Q94xGD9+JanV4wgJJTwLlgEx4rN7x2+Qr7wNHkkUkSY=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "refuge1.0",
+    "first_name": "refuge1.0",
+    "last_name": "refuge1.0",
+    "email": "refuge1.0@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-10-04T12:52:57.026Z",
+    "role": "refuge",
+    "phone": "+21622525255",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$sIn68CkAy49feXliOul8M5$ppKjF80RfTPfyartEj4wRFYUSy35fdYTbBBMnLPdvqg=",
+    "last_login": "2026-11-18T18:32:49.819Z",
+    "is_superuser": false,
+    "username": "vet1.0",
+    "first_name": "vet1.0",
+    "last_name": "vet1.0",
+    "email": "vet1.0@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-10-04T12:54:48.732Z",
+    "role": "veterinaire",
+    "phone": "+21622256256",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$SWDqf5c2MeKnlC1zFtmOy5$YqMMa6zN8sxf7PhRxbB23k8RI86X1akXMRShg8CeSCA=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "brilliantkimei",
+    "first_name": "kime",
+    "last_name": "brilliant",
+    "email": "brilliantkimei@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-10-04T20:14:16.507Z",
+    "role": "veterinaire",
+    "phone": "+21625214214",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$vCjQLSSRXx6Bud8td3XjMg$J1ezYf69qPgWO1ylhGSaXCQOKCkqMcx2pq6XiFPpVMQ=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "ihebhk10",
+    "first_name": "hk",
+    "last_name": "iheb",
+    "email": "ihebhk10@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-10-04T20:19:41.038Z",
+    "role": "refuge",
+    "phone": "+21625214214",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$vFVea3EPAkokVhaGVDJBeR$vzfBI2Rsp8K0lP4XiXIa2NbaLFI1c+CJUuOh+wICQa0=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "no",
+    "first_name": "yu",
+    "last_name": "no1",
+    "email": "no@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-10-19T12:40:25.558Z",
+    "role": "veterinaire",
+    "phone": "+21625256256",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$1h1L5fJJAb1NPCZZRclGkU$zdyoPpy3O1vY25/eNwQgD/k1F8DIPjrHhxyESSw0Nho=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "nouramekni77",
+    "first_name": "tes",
+    "last_name": "test",
+    "email": "nouramekni77@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-10-19T12:42:58.866Z",
+    "role": "veterinaire",
+    "phone": "+21625256256",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$vVqyYTMyvyQDg0azwKoTdS$iz3fzbAdWOyyRXkfpTvA4oPqptHfZ6oQdT9gXynyEK0=",
+    "last_login": "2026-11-04T08:54:31.904Z",
+    "is_superuser": false,
+    "username": "user9",
+    "first_name": "user9",
+    "last_name": "user8",
+    "email": "user9@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-04T08:54:28.606Z",
+    "role": "citoyen",
+    "phone": "",
+    "fcm_token": "",
+    "photo": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.citoyenprofile",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "user"
+    ],
+    "address": ""
+  }
+},
+{
+  "model": "accounts.citoyenprofile",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "sara.citoyen"
+    ],
+    "address": "Ariana, Tunis"
+  }
+},
+{
+  "model": "accounts.citoyenprofile",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "user2"
+    ],
+    "address": ""
+  }
+},
+{
+  "model": "accounts.citoyenprofile",
+  "pk": 4,
+  "fields": {
+    "user": [
+      "user5"
+    ],
+    "address": ""
+  }
+},
+{
+  "model": "accounts.citoyenprofile",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "user6"
+    ],
+    "address": "ariana"
+  }
+},
+{
+  "model": "accounts.citoyenprofile",
+  "pk": 6,
+  "fields": {
+    "user": [
+      "user9"
+    ],
+    "address": ""
+  }
+},
+{
+  "model": "accounts.veterinaireprofile",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "meknih61"
+    ],
+    "license_number": "7845",
+    "governorate": "Ariana",
+    "clinic_name": "031",
+    "address": "Dardo, Ariana",
+    "verification_document": "veterinaires/documents/PythonEssentials1Update20250129-27-dqkfsw.pdf",
+    "verification_status": "approved",
+    "latitude": 36.83579,
+    "longitude": 10.104393,
+    "is_available": true,
+    "specialties": "",
+    "radius_km": 15.0
+  }
+},
+{
+  "model": "accounts.veterinaireprofile",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "vet1.0"
+    ],
+    "license_number": "548",
+    "governorate": "Jendouba",
+    "clinic_name": "123",
+    "address": "ariana",
+    "verification_document": "veterinaires/documents/PawRescue_AI_Diagramme_Use_Case.png",
+    "verification_status": "approved",
+    "latitude": null,
+    "longitude": null,
+    "is_available": true,
+    "specialties": "",
+    "radius_km": 15.0
+  }
+},
+{
+  "model": "accounts.veterinaireprofile",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "brilliantkimei"
+    ],
+    "license_number": "785",
+    "governorate": "Béja",
+    "clinic_name": "256",
+    "address": "ariana",
+    "verification_document": "veterinaires/documents/Diagramme_UML_PawRescue_AI_détaillé_DyYTdMf.png",
+    "verification_status": "approved",
+    "latitude": null,
+    "longitude": null,
+    "is_available": true,
+    "specialties": "",
+    "radius_km": 15.0
+  }
+},
+{
+  "model": "accounts.veterinaireprofile",
+  "pk": 6,
+  "fields": {
+    "user": [
+      "no"
+    ],
+    "license_number": "2578",
+    "governorate": "Bizerte",
+    "clinic_name": "louk",
+    "address": "ariana",
+    "verification_document": "veterinaires/documents/Diagramme_UML_PawRescue_AI_détaillé_GAqCQ0S.png",
+    "verification_status": "pending",
+    "latitude": null,
+    "longitude": null,
+    "is_available": true,
+    "specialties": "",
+    "radius_km": 15.0
+  }
+},
+{
+  "model": "accounts.veterinaireprofile",
+  "pk": 7,
+  "fields": {
+    "user": [
+      "nouramekni77"
+    ],
+    "license_number": "2569",
+    "governorate": "Ben Arous",
+    "clinic_name": "ariana",
+    "address": "ariana",
+    "verification_document": "veterinaires/documents/Diagramme_UML_PawRescue_AI_détaillé_03rCDlr.png",
+    "verification_status": "pending",
+    "latitude": null,
+    "longitude": null,
+    "is_available": true,
+    "specialties": "",
+    "radius_km": 15.0
+  }
+},
+{
+  "model": "shelters.refuge",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "refuge1"
+    ],
+    "name": "refuge1 refuge1",
+    "structure": "",
+    "rne": "",
+    "governorate": "",
+    "address": "",
+    "latitude": 36.834509,
+    "longitude": 10.112205,
+    "phone": "",
+    "description": "",
+    "capacity": 0,
+    "action_radius_km": 20.0,
+    "is_verified": true,
+    "official_email": "",
+    "representative_name": "",
+    "verification_document": "",
+    "logo": "",
+    "accepted_species": [],
+    "created_at": "2026-09-30T17:23:12.041Z",
+    "updated_at": "2026-10-30T14:25:54.200Z"
+  }
+},
+{
+  "model": "shelters.refuge",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "refuge2"
+    ],
+    "name": "yup refuge 2",
+    "structure": "",
+    "rne": "",
+    "governorate": "",
+    "address": "",
+    "latitude": null,
+    "longitude": null,
+    "phone": "",
+    "description": "",
+    "capacity": 0,
+    "action_radius_km": 20.0,
+    "is_verified": false,
+    "official_email": "",
+    "representative_name": "",
+    "verification_document": "",
+    "logo": "",
+    "accepted_species": [],
+    "created_at": "2026-09-30T19:47:58.146Z",
+    "updated_at": "2026-09-30T19:47:58.146Z"
+  }
+},
+{
+  "model": "shelters.refuge",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "refuge1.0"
+    ],
+    "name": "refuge1.0",
+    "structure": "Association",
+    "rne": "12345",
+    "governorate": "Bizerte",
+    "address": "ariana",
+    "latitude": null,
+    "longitude": null,
+    "phone": "+21622525255",
+    "description": "",
+    "capacity": 0,
+    "action_radius_km": 20.0,
+    "is_verified": false,
+    "official_email": "refuge1.0@gmail.com",
+    "representative_name": "refuge1.0",
+    "verification_document": "refuges/documents/Diagramme_UML_PawRescue_AI_détaillé.png",
+    "logo": "",
+    "accepted_species": [],
+    "created_at": "2026-10-04T12:52:58.362Z",
+    "updated_at": "2026-10-04T12:52:58.362Z"
+  }
+},
+{
+  "model": "shelters.refuge",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "ihebhk10"
+    ],
+    "name": "iheb",
+    "structure": "Association",
+    "rne": "123",
+    "governorate": "Nabeul",
+    "address": "ariana",
+    "latitude": null,
+    "longitude": null,
+    "phone": "+21625214214",
+    "description": "",
+    "capacity": 0,
+    "action_radius_km": 20.0,
+    "is_verified": true,
+    "official_email": "ihebhk10@gmail.com",
+    "representative_name": "ihebhk",
+    "verification_document": "refuges/documents/PawRescue_AI_Diagramme_Use_Case.png",
+    "logo": "",
+    "accepted_species": [],
+    "created_at": "2026-10-04T20:19:42.420Z",
+    "updated_at": "2026-10-04T20:21:14.195Z"
+  }
+},
+{
+  "model": "animals.animal",
+  "pk": 1,
+  "fields": {
+    "refuge": 3,
+    "created_by": null,
+    "source_report": null,
+    "name": "luna",
+    "breed": "berge",
+    "estimated_age_months": 10,
+    "sex": "F",
+    "weight_kg": "10.00",
+    "color": "blanc",
+    "behavior": "",
+    "status": "in_shelter",
+    "size": "medium",
+    "is_adoptable": true,
+    "created_at": "2026-10-25T12:52:55.867Z",
+    "updated_at": "2026-10-25T12:52:55.867Z"
+  }
+},
+{
+  "model": "animals.animal",
+  "pk": 2,
+  "fields": {
+    "refuge": 1,
+    "created_by": [
+      "user6"
+    ],
+    "source_report": null,
+    "name": "loulou",
+    "breed": "tes",
+    "estimated_age_months": 12,
+    "sex": "F",
+    "weight_kg": "12.00",
+    "color": "coucou",
+    "behavior": "",
+    "status": "in_shelter",
+    "size": "medium",
+    "is_adoptable": false,
+    "created_at": "2026-10-25T13:45:25.530Z",
+    "updated_at": "2026-10-25T14:07:57.792Z"
+  }
+},
+{
+  "model": "animals.animal",
+  "pk": 3,
+  "fields": {
+    "refuge": 1,
+    "created_by": [
+      "refuge1"
+    ],
+    "source_report": null,
+    "name": "jjj",
+    "breed": "jjj",
+    "estimated_age_months": 5,
+    "sex": "M",
+    "weight_kg": "55.00",
+    "color": "",
+    "behavior": "",
+    "status": "in_shelter",
+    "size": "medium",
+    "is_adoptable": true,
+    "created_at": "2026-10-25T13:48:44.981Z",
+    "updated_at": "2026-10-25T13:48:44.981Z"
+  }
+},
+{
+  "model": "animals.animalintakerequest",
+  "pk": 1,
+  "fields": {
+    "animal": 2,
+    "refuge": 1,
+    "status": "accepted",
+    "message": "",
+    "created_at": "2026-10-25T13:45:25.531Z",
+    "reviewed_at": "2026-10-25T14:07:57.791Z"
+  }
+},
+{
+  "model": "animals.animalphoto",
+  "pk": 1,
+  "fields": {
+    "animal": 1,
+    "image": "animals/photos/ct1.jpg",
+    "is_primary": true,
+    "order": 0,
+    "created_at": "2026-10-25T12:52:56.155Z"
+  }
+},
+{
+  "model": "animals.animalphoto",
+  "pk": 2,
+  "fields": {
+    "animal": 2,
+    "image": "animals/photos/vet1.jpg",
+    "is_primary": true,
+    "order": 0,
+    "created_at": "2026-10-25T13:45:25.785Z"
+  }
+},
+{
+  "model": "animals.animalphoto",
+  "pk": 3,
+  "fields": {
+    "animal": 3,
+    "image": "animals/photos/Sans_titre.png",
+    "is_primary": true,
+    "order": 0,
+    "created_at": "2026-10-25T13:48:45.516Z"
+  }
+},
+{
+  "model": "reports.report",
+  "pk": 1,
+  "fields": {
+    "reporter": [
+      "user6"
+    ],
+    "type": "stray",
+    "status": "pending",
+    "species": "",
+    "description": "animal errant 1",
+    "estimated_presence": "1 h",
+    "severity": "",
+    "latitude": 1.0,
+    "longitude": 2.0,
+    "address_text": "bardo",
+    "assigned_refuge": null,
+    "created_at": "2026-09-30T15:38:10.464Z",
+    "updated_at": "2026-09-30T15:38:10.464Z"
+  }
+},
+{
+  "model": "reports.report",
+  "pk": 2,
+  "fields": {
+    "reporter": [
+      "user6"
+    ],
+    "type": "injured",
+    "status": "pending",
+    "species": "",
+    "description": "7ala 7lila",
+    "estimated_presence": "1h",
+    "severity": "mild",
+    "latitude": 36.835794,
+    "longitude": 10.104402,
+    "address_text": "ariana",
+    "assigned_refuge": null,
+    "created_at": "2026-09-30T15:46:29.690Z",
+    "updated_at": "2026-09-30T15:46:29.690Z"
+  }
+},
+{
+  "model": "reports.report",
+  "pk": 3,
+  "fields": {
+    "reporter": [
+      "user6"
+    ],
+    "type": "injured",
+    "status": "pending",
+    "species": "",
+    "description": "test1",
+    "estimated_presence": "2h",
+    "severity": "critical",
+    "latitude": 36.835713,
+    "longitude": 10.103877,
+    "address_text": "tunis",
+    "assigned_refuge": null,
+    "created_at": "2026-09-30T18:58:20.958Z",
+    "updated_at": "2026-09-30T18:58:20.958Z"
+  }
+},
+{
+  "model": "reports.report",
+  "pk": 4,
+  "fields": {
+    "reporter": [
+      "user6"
+    ],
+    "type": "stray",
+    "status": "pending",
+    "species": "",
+    "description": "f 7ala",
+    "estimated_presence": "1h",
+    "severity": "",
+    "latitude": 36.89835,
+    "longitude": 10.190042,
+    "address_text": "ariana",
+    "assigned_refuge": null,
+    "created_at": "2026-10-01T12:56:44.426Z",
+    "updated_at": "2026-10-01T12:56:44.426Z"
+  }
+},
+{
+  "model": "reports.reportphoto",
+  "pk": 1,
+  "fields": {
+    "report": 1,
+    "image": "reports/photos/pet_1.avif",
+    "taken_at": null,
+    "order": 0,
+    "created_at": "2026-09-30T15:38:10.473Z"
+  }
+},
+{
+  "model": "reports.reportphoto",
+  "pk": 2,
+  "fields": {
+    "report": 2,
+    "image": "reports/photos/pet_1_bTCNPT1.avif",
+    "taken_at": null,
+    "order": 0,
+    "created_at": "2026-09-30T15:46:29.702Z"
+  }
+},
+{
+  "model": "reports.reportphoto",
+  "pk": 3,
+  "fields": {
+    "report": 3,
+    "image": "reports/photos/1000031010.jpg",
+    "taken_at": null,
+    "order": 0,
+    "created_at": "2026-09-30T18:58:20.969Z"
+  }
+},
+{
+  "model": "reports.reportphoto",
+  "pk": 4,
+  "fields": {
+    "report": 4,
+    "image": "reports/photos/vet1.jpg",
+    "taken_at": null,
+    "order": 0,
+    "created_at": "2026-10-01T12:56:44.433Z"
+  }
+},
+{
+  "model": "adoptions.adoptionrequest",
+  "pk": 1,
+  "fields": {
+    "animal": 1,
+    "applicant": [
+      "user6"
+    ],
+    "refuge": 3,
+    "message": "je souhaite",
+    "status": "pending",
+    "reviewed_by": null,
+    "review_note": "",
+    "created_at": "2026-10-25T12:54:08.550Z",
+    "reviewed_at": null
+  }
+},
+{
+  "model": "messaging.conversation",
+  "pk": 1,
+  "fields": {
+    "refuge": null,
+    "veterinaire": [
+      "meknih61"
+    ],
+    "participant": [
+      "user6"
+    ],
+    "report": null,
+    "animal": null,
+    "status": "accepted",
+    "requested_by": [
+      "user6"
+    ],
+    "blocked_by": null,
+    "created_at": "2026-09-30T17:04:41.948Z",
+    "updated_at": "2026-10-25T13:38:00.217Z"
+  }
+},
+{
+  "model": "messaging.conversation",
+  "pk": 2,
+  "fields": {
+    "refuge": 1,
+    "veterinaire": null,
+    "participant": [
+      "user6"
+    ],
+    "report": null,
+    "animal": null,
+    "status": "accepted",
+    "requested_by": [
+      "user6"
+    ],
+    "blocked_by": null,
+    "created_at": "2026-09-30T18:55:12.809Z",
+    "updated_at": "2026-11-04T08:57:07.560Z"
+  }
+},
+{
+  "model": "messaging.conversation",
+  "pk": 3,
+  "fields": {
+    "refuge": 2,
+    "veterinaire": null,
+    "participant": [
+      "user6"
+    ],
+    "report": null,
+    "animal": null,
+    "status": "pending",
+    "requested_by": [
+      "user6"
+    ],
+    "blocked_by": null,
+    "created_at": "2026-10-01T12:57:16.665Z",
+    "updated_at": "2026-10-01T12:57:16.665Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 1,
+  "fields": {
+    "conversation": 1,
+    "sender": [
+      "user6"
+    ],
+    "body": "Bonjour",
+    "is_read": true,
+    "created_at": "2026-09-30T17:04:41.964Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 2,
+  "fields": {
+    "conversation": 1,
+    "sender": [
+      "meknih61"
+    ],
+    "body": "bonjour la vie",
+    "is_read": true,
+    "created_at": "2026-09-30T17:09:18.855Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 3,
+  "fields": {
+    "conversation": 1,
+    "sender": [
+      "user6"
+    ],
+    "body": "i need help",
+    "is_read": true,
+    "created_at": "2026-09-30T17:09:28.230Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 4,
+  "fields": {
+    "conversation": 2,
+    "sender": [
+      "user6"
+    ],
+    "body": "hello reff",
+    "is_read": true,
+    "created_at": "2026-09-30T18:55:12.836Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 5,
+  "fields": {
+    "conversation": 2,
+    "sender": [
+      "refuge1"
+    ],
+    "body": "hello",
+    "is_read": true,
+    "created_at": "2026-09-30T19:45:34.683Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 6,
+  "fields": {
+    "conversation": 2,
+    "sender": [
+      "user6"
+    ],
+    "body": "yes",
+    "is_read": true,
+    "created_at": "2026-09-30T19:45:44.185Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 7,
+  "fields": {
+    "conversation": 1,
+    "sender": [
+      "user6"
+    ],
+    "body": "hey 👋",
+    "is_read": false,
+    "created_at": "2026-09-30T19:59:22.089Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 8,
+  "fields": {
+    "conversation": 3,
+    "sender": [
+      "user6"
+    ],
+    "body": "hello",
+    "is_read": true,
+    "created_at": "2026-10-01T12:57:16.674Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 9,
+  "fields": {
+    "conversation": 1,
+    "sender": [
+      "user6"
+    ],
+    "body": "bonjour",
+    "is_read": false,
+    "created_at": "2026-10-25T13:38:00.210Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 10,
+  "fields": {
+    "conversation": 2,
+    "sender": [
+      "user6"
+    ],
+    "body": "bonjour",
+    "is_read": true,
+    "created_at": "2026-10-25T13:49:16.177Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 11,
+  "fields": {
+    "conversation": 2,
+    "sender": [
+      "refuge1"
+    ],
+    "body": "hillo",
+    "is_read": true,
+    "created_at": "2026-10-25T13:49:35.246Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 12,
+  "fields": {
+    "conversation": 2,
+    "sender": [
+      "user6"
+    ],
+    "body": "bonjour",
+    "is_read": true,
+    "created_at": "2026-10-29T12:12:58.122Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 13,
+  "fields": {
+    "conversation": 2,
+    "sender": [
+      "user6"
+    ],
+    "body": "refuge",
+    "is_read": true,
+    "created_at": "2026-10-30T14:24:59.157Z"
+  }
+},
+{
+  "model": "messaging.message",
+  "pk": 14,
+  "fields": {
+    "conversation": 2,
+    "sender": [
+      "user6"
+    ],
+    "body": "bnjou",
+    "is_read": true,
+    "created_at": "2026-11-04T08:57:07.552Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 1,
+  "fields": {
+    "recipient": [
+      "user6"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "hello",
+    "data": {
+      "conversation_id": 2,
+      "message_id": 5
+    },
+    "channel": "in_app",
+    "is_read": true,
+    "created_at": "2026-09-30T19:45:34.720Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 2,
+  "fields": {
+    "recipient": [
+      "refuge1"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "yes",
+    "data": {
+      "conversation_id": 2,
+      "message_id": 6
+    },
+    "channel": "in_app",
+    "is_read": true,
+    "created_at": "2026-09-30T19:45:44.199Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 3,
+  "fields": {
+    "recipient": [
+      "meknih61"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "hey 👋",
+    "data": {
+      "conversation_id": 1,
+      "message_id": 7
+    },
+    "channel": "in_app",
+    "is_read": false,
+    "created_at": "2026-09-30T19:59:22.111Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 4,
+  "fields": {
+    "recipient": [
+      "refuge2"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "hello",
+    "data": {
+      "conversation_id": 3,
+      "message_id": 8
+    },
+    "channel": "in_app",
+    "is_read": true,
+    "created_at": "2026-10-01T12:57:16.688Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 5,
+  "fields": {
+    "recipient": [
+      "refuge1.0"
+    ],
+    "type": "adoption_update",
+    "title": "Nouvelle demande d’adoption",
+    "body": "user6 user6 souhaite adopter luna",
+    "data": {
+      "adoption_id": 1,
+      "animal_id": 1,
+      "status": "pending"
+    },
+    "channel": "in_app",
+    "is_read": false,
+    "created_at": "2026-10-25T12:54:08.553Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 6,
+  "fields": {
+    "recipient": [
+      "meknih61"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "bonjour",
+    "data": {
+      "conversation_id": 1,
+      "message_id": 9
+    },
+    "channel": "in_app",
+    "is_read": false,
+    "created_at": "2026-10-25T13:38:00.230Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 7,
+  "fields": {
+    "recipient": [
+      "refuge1"
+    ],
+    "type": "other",
+    "title": "Nouvelle demande de prise en charge",
+    "body": "Un citoyen demande la prise en charge de loulou.",
+    "data": {
+      "intake_request_id": 1,
+      "animal_id": 2
+    },
+    "channel": "in_app",
+    "is_read": true,
+    "created_at": "2026-10-25T13:45:25.535Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 8,
+  "fields": {
+    "recipient": [
+      "refuge1"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "bonjour",
+    "data": {
+      "conversation_id": 2,
+      "message_id": 10
+    },
+    "channel": "in_app",
+    "is_read": true,
+    "created_at": "2026-10-25T13:49:16.212Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 9,
+  "fields": {
+    "recipient": [
+      "user6"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "hillo",
+    "data": {
+      "conversation_id": 2,
+      "message_id": 11
+    },
+    "channel": "in_app",
+    "is_read": false,
+    "created_at": "2026-10-25T13:49:35.281Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 10,
+  "fields": {
+    "recipient": [
+      "user6"
+    ],
+    "type": "other",
+    "title": "Le refuge a accepté la prise en charge",
+    "body": "Le refuge refuge1 refuge1 a accepté de prendre en charge loulou.",
+    "data": {
+      "intake_request_id": 1,
+      "animal_id": 2,
+      "status": "accepted"
+    },
+    "channel": "in_app",
+    "is_read": false,
+    "created_at": "2026-10-25T14:07:57.796Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 11,
+  "fields": {
+    "recipient": [
+      "refuge1"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "bonjour",
+    "data": {
+      "conversation_id": 2,
+      "message_id": 12
+    },
+    "channel": "in_app",
+    "is_read": true,
+    "created_at": "2026-10-29T12:12:58.138Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 12,
+  "fields": {
+    "recipient": [
+      "refuge1"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "refuge",
+    "data": {
+      "conversation_id": 2,
+      "message_id": 13
+    },
+    "channel": "in_app",
+    "is_read": false,
+    "created_at": "2026-10-30T14:24:59.200Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 13,
+  "fields": {
+    "recipient": [
+      "refuge1"
+    ],
+    "type": "new_message",
+    "title": "Nouveau message",
+    "body": "bnjou",
+    "data": {
+      "conversation_id": 2,
+      "message_id": 14
+    },
+    "channel": "in_app",
+    "is_read": false,
+    "created_at": "2026-11-04T08:57:07.592Z"
+  }
+}
+]
